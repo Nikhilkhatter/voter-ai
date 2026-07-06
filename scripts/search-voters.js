@@ -1,30 +1,60 @@
-import { findVotersInPdf } from '../src/index.js';
+import { findVotersInFolder } from '../src/index.js';
 
-const pdf = process.argv[2] ?? './pdfs/U05_29_44.pdf';
-const field = process.argv[3] ?? 'name';
-const value = process.argv[4] ?? 'YOGESH YADAV';
+const PDF_FOLDER = './pdfs';
+const field = process.argv[2];
+const value = process.argv[3];
 
-/** @type {Record<string, string>} */
-const criteria = { [field]: value };
+const allowedFields = [
+  'name',
+  'relationName',
+  'epic',
+  'houseNo',
+  'slNo',
+  'sex',
+  'section',
+];
 
-const result = await findVotersInPdf(pdf, criteria);
+if (!field || !value) {
+  console.error('Usage: npm run search:voters -- <field> <value>');
+  console.error(`Fields: ${allowedFields.join(', ')}`);
+  console.error('Example: npm run search:voters -- name "YOGESH YADAV"');
+  process.exit(1);
+}
 
-console.log(`Searched ${pdf} where ${field} includes "${value}"`);
-console.log(`Found ${result.matches.length} voter(s)\n`);
+if (!allowedFields.includes(field)) {
+  console.error(`Unknown field "${field}".`);
+  console.error(`Fields: ${allowedFields.join(', ')}`);
+  process.exit(1);
+}
 
-for (const voter of result.matches) {
-  console.log({
-    slNo: voter.slNo,
-    houseNo: voter.houseNo,
-    name: voter.name,
-    relationCode: voter.relationCode,
-    relationName: voter.relationName,
-    sex: voter.sex,
-    age: voter.age,
-    epic: voter.epic,
-    section: voter.section,
-    page: voter.page,
-  });
+/** @type {Record<string, string | number>} */
+const criteria = { [field]: field === 'slNo' ? Number(value) : value };
+
+const result = await findVotersInFolder(PDF_FOLDER, criteria);
+
+console.log(`Searched ${PDF_FOLDER} where ${field} matches "${value}"\n`);
+
+for (const fileResult of result.results) {
+  if (!fileResult.found) {
+    console.log(`[miss] ${fileResult.file}`);
+    continue;
+  }
+
+  console.log(`[hit]  ${fileResult.file} (${fileResult.matches.length} voter(s))`);
+  for (const voter of fileResult.matches) {
+    console.log({
+      slNo: voter.slNo,
+      houseNo: voter.houseNo,
+      name: voter.name,
+      relationCode: voter.relationCode,
+      relationName: voter.relationName,
+      sex: voter.sex,
+      age: voter.age,
+      epic: voter.epic,
+      section: voter.section,
+      page: voter.page,
+    });
+  }
 }
 
 if (!result.found) {

@@ -1,11 +1,16 @@
 import { findTextInFolder } from '../src/index.js';
 
-const folder = process.argv[2] ?? './pdfs';
-const query = process.argv[3] ?? 'YOGESH';
+const PDF_FOLDER = './pdfs';
+const query = process.argv[2];
 
-const result = await findTextInFolder(folder, query);
+if (!query) {
+  console.error('Usage: npm run search -- "text to find"');
+  process.exit(1);
+}
 
-console.log(`Searched ${result.results.length} PDF(s) in ${folder} for "${query}"\n`);
+const result = await findTextInFolder(PDF_FOLDER, query);
+
+console.log(`Searched ${result.results.length} PDF(s) in ${PDF_FOLDER} for "${query}"\n`);
 
 for (const fileResult of result.results) {
   if (!fileResult.found) {

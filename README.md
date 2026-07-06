@@ -61,7 +61,7 @@ for (const fileResult of result.results) {
 CLI:
 
 ```bash
-npm run search -- ./pdfs "RAM PRASAD YADAV"
+npm run search -- "RAM PRASAD YADAV"
 ```
 
 ## Structured voter extraction
@@ -86,8 +86,22 @@ Search criteria for `findVoters` / `findVotersInPdf`:
 CLI:
 
 ```bash
-npm run search:voters -- ./pdfs/U05_29_44.pdf name "YOGESH YADAV"
-npm run search:voters -- ./pdfs/U05_29_44.pdf epic 123216
+npm run search:voters -- name "YOGESH YADAV"
+npm run search:voters -- epic 123216
+```
+
+Batch search (read PDFs once, multiple queries):
+
+```bash
+npm run search:batch -- "YOGESH YADAV" "RAM PRASAD YADAV"
+npm run search:batch -- epic 123216 123192
+```
+
+```js
+import { searchVotersBatch } from './src/index.js';
+
+const result = await searchVotersBatch('./pdfs', ['YOGESH YADAV', 'UMA SHARMA']);
+// result.results -> [{ query, field, count, found, matches[] }, ...]
 ```
 
 ## API
@@ -101,6 +115,7 @@ npm run search:voters -- ./pdfs/U05_29_44.pdf epic 123216
 - `findVoters(voters, criteria?)` — filter parsed voter objects
 - `findVotersInPdf(source, criteria?, options?)` — extract and filter voters from one PDF
 - `findVotersInFolder(folderPath, criteria?, options?)` — extract and filter voters from every PDF in a folder
+- `searchVotersBatch(folderPath, queries, options?)` — read all PDFs once, search many queries, return array with counts
 
 ### Options
 
@@ -120,6 +135,7 @@ npm run build    # validate JavaScript syntax in src/, scripts/, test/
 npm run build:all  # build + unit tests
 npm test    # unit tests
 npm run smoke  # smoke test against sample PDF
-npm run search -- ./pdfs "RAM PRASAD YADAV"  # search all PDFs in a folder
-npm run search:voters -- ./pdfs/U05_29_44.pdf name "YOGESH YADAV"  # structured voter search
+npm run search -- "RAM PRASAD YADAV"  # flat text search in ./pdfs
+npm run search:voters -- name "YOGESH YADAV"  # structured voter search in ./pdfs
+npm run search:batch -- "YOGESH YADAV" "RAM PRASAD YADAV"  # batch voter search in ./pdfs
 ```

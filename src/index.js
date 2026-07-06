@@ -15,3 +15,4 @@ export { extractVotersFromPdf } from './extractVotersFromPdf.js';
 export { findVoters } from './findVoters.js';
 export { findVotersInPdf } from './findVotersInPdf.js';
 export { findVotersInFolder } from './findVotersInFolder.js';
+export { searchVotersBatch } from './searchVotersBatch.js';
