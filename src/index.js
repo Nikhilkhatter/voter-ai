@@ -20,6 +20,20 @@ export {
   buildEciRollUrl,
   buildEciRollUrls,
   parseEciParts,
+  parseEciPartSpec,
+  parseEciRollUrl,
+  isIncrementalPartSpec,
+  parseIncrementalStartPart,
   isEciRollUrl,
 } from './buildEciRollUrl.js';
-export { findVotersInEciParts } from './findVotersInEciParts.js';
+export {
+  ECI_REGIONS,
+  DEFAULT_ECI_REGION,
+  getEciRegion,
+  listEciRegions,
+} from './eciRegions.js';
+export {
+  findVotersInEciParts,
+  findVotersInEciPartsIncremental,
+  searchEciPart,
+} from './findVotersInEciParts.js';

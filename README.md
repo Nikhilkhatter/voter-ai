@@ -110,21 +110,33 @@ npm run search:batch -- epic 123216 123192
 ECI PDF URL (auto browser headers):
 
 ```bash
-npm run search:eci -- 29 2 name "RAM PRASAD YADAV"
+npm run search:eci -- 29 auto name "RAM PRASAD YADAV"
+npm run search:eci -- 29 1+ name "RAM PRASAD YADAV"
 npm run search:eci -- 29 1,2,5 epic 123216
-npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf name "RAM"
+npm run search:eci -- 29 1-10 name "YOGESH YADAV"
+npm run search:eci -- --region S07 52 auto name "RAM"
+npm run search:eci -- --region S07 52 255 epic 123216
 ```
 
+Regions: `U05` (Delhi, default), `S07` (Haryana). Add more in `src/eciRegions.js`.
+
 ```js
-import { buildEciRollUrl, buildEciRollUrls, findVotersInEciParts } from './src/index.js';
+import {
+  buildEciRollUrl,
+  findVotersInEciParts,
+  findVotersInEciPartsIncremental,
+} from './src/index.js';
 
-const url = buildEciRollUrl({ constituency: 29, part: 44 });
+const url = buildEciRollUrl({ region: 'S07', constituency: 52, part: 255 });
 
-const result = await findVotersInEciParts({
-  constituency: 29,
-  parts: [1, 2, 5],
+const incremental = await findVotersInEciPartsIncremental({
+  region: 'S07',
+  constituency: 52,
   criteria: { name: 'YOGESH YADAV' },
+  startPart: 1,
+  maxSameErrors: 3,
 });
+// stops after 3 consecutive identical fetch errors (usually 404)
 ```
 
 ```js
@@ -146,9 +158,12 @@ const result = await searchVotersBatch('./pdfs', ['YOGESH YADAV', 'UMA SHARMA'])
 - `findVotersInPdf(source, criteria?, options?)` — extract and filter voters from one PDF
 - `findVotersInFolder(folderPath, criteria?, options?)` — extract and filter voters from every PDF in a folder
 - `searchVotersBatch(folderPath, queries, options?)` — read all PDFs once, search many queries, return array with counts
-- `buildEciRollUrl({ constituency, part, rollCode? })` — build one ECI roll PDF URL
-- `buildEciRollUrls({ constituency, parts, rollCode? })` — build many ECI roll PDF URLs
-- `findVotersInEciParts({ constituency, parts, criteria?, options? })` — search one or more ECI parts
+- `buildEciRollUrl({ region?, constituency, part })` — build one ECI roll PDF URL (`U05` default)
+- `buildEciRollUrls({ region?, constituency, parts })` — build many ECI roll PDF URLs
+- `parseEciRollUrl(url)` — parse tier, region, constituency, and part from a roll URL
+- `getEciRegion(code)` / `listEciRegions()` — region registry (`U05`, `S07`, …)
+- `findVotersInEciParts({ region?, constituency, parts, criteria?, options? })` — search one or more ECI parts
+- `findVotersInEciPartsIncremental({ region?, constituency, criteria?, startPart?, maxPart?, maxSameErrors? })` — probe parts 1,2,3… until repeated errors
 
 ### Options
 
@@ -172,5 +187,5 @@ npm run smoke  # smoke test against sample PDF
 npm run search -- "RAM PRASAD YADAV"  # flat text search in ./pdfs
 npm run search:voters -- name "YOGESH YADAV"  # structured voter search in ./pdfs
 npm run search:batch -- "YOGESH YADAV" "RAM PRASAD YADAV"  # batch voter search in ./pdfs
-npm run search:eci -- 29 2 name "RAM"  # ECI voter search by constituency + part
+npm run search:eci -- 29 auto name "RAM"  # incremental ECI voter search
 ```
