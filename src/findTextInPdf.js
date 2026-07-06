@@ -11,10 +11,11 @@ import { findText } from './findText.js';
  *   contextSize?: number,
  *   pageRange?: [number, number],
  *   includeFullText?: boolean,
+ *   headers?: Record<string, string>,
  * }} [options]
  */
 export async function findTextInPdf(source, query, options = {}) {
-  const buffer = await loadPdf(source);
+  const buffer = await loadPdf(source, { headers: options.headers });
   const { fullText, pages, numpages } = await extractTextFromPdf(buffer, options);
 
   /** @type {{ index: number, match: string, context: string, page: number }[]} */

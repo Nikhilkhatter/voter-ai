@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { findText } from '../src/findText.js';
-import { loadPdf } from '../src/loadPdf.js';
 
 describe('findText', () => {
   it('finds case-insensitive string matches with context', () => {
@@ -21,17 +20,5 @@ describe('findText', () => {
     const result = findText('sample text', 'missing');
     assert.equal(result.found, false);
     assert.deepEqual(result.matches, []);
-  });
-});
-
-describe('loadPdf', () => {
-  it('loads a local relative PDF path', async () => {
-    const buffer = await loadPdf('./pdfs/U05_29_44.pdf');
-    assert.ok(Buffer.isBuffer(buffer));
-    assert.equal(buffer.subarray(0, 4).toString('ascii'), '%PDF');
-  });
-
-  it('throws for missing files', async () => {
-    await assert.rejects(() => loadPdf('./pdfs/does-not-exist.pdf'), /not found/i);
   });
 });

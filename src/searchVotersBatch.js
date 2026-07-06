@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { extractVotersFromPdf } from './extractVotersFromPdf.js';
-import { findVoters } from './findVoters.js';
+import { dedupeVoters, findVoters } from './findVoters.js';
 
 /**
  * @typedef {import('./parseVoterRow.js').VoterRecord} VoterRecord
@@ -40,6 +40,7 @@ async function listPdfFiles(folderPath) {
  * @param {{
  *   field?: 'name' | 'relationName' | 'epic' | 'houseNo' | 'slNo' | 'sex' | 'section',
  *   pageRange?: [number, number],
+ *   headers?: Record<string, string>,
  * }} [options]
  */
 export async function searchVotersBatch(folderPath, queries, options = {}) {
@@ -70,11 +71,13 @@ export async function searchVotersBatch(folderPath, queries, options = {}) {
     }
   }
 
+  const uniqueVoters = dedupeVoters(allVoters);
+
   const results = queries.map((query) => {
     const criteria = {
       [field]: field === 'slNo' ? Number(query) : query,
     };
-    const matches = findVoters(allVoters, criteria);
+    const matches = findVoters(uniqueVoters, criteria);
 
     return {
       query,
@@ -88,7 +91,7 @@ export async function searchVotersBatch(folderPath, queries, options = {}) {
   return {
     found: results.some((result) => result.found),
     fileCount: files.length,
-    totalVoters: allVoters.length,
+    totalVoters: uniqueVoters.length,
     results,
   };
 }

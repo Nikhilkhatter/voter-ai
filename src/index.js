@@ -1,4 +1,4 @@
-export { loadPdf } from './loadPdf.js';
+export { loadPdf, buildFetchHeaders, isEciUrl } from './loadPdf.js';
 export { extractTextFromPdf } from './extractTextFromPdf.js';
 export { itemsToLines } from './extractLinesFromItems.js';
 export { findText } from './findText.js';
@@ -12,7 +12,7 @@ export {
   isSectionLine,
 } from './parseVoterRow.js';
 export { extractVotersFromPdf } from './extractVotersFromPdf.js';
-export { findVoters } from './findVoters.js';
+export { findVoters, dedupeVoters } from './findVoters.js';
 export { findVotersInPdf } from './findVotersInPdf.js';
 export { findVotersInFolder } from './findVotersInFolder.js';
 export { searchVotersBatch } from './searchVotersBatch.js';

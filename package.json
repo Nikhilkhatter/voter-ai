@@ -16,7 +16,8 @@
     "smoke": "node scripts/smoke-test.js",
     "search": "node scripts/search-folder.js",
     "search:voters": "node scripts/search-voters.js",
-    "search:batch": "node scripts/search-voters-batch.js"
+    "search:batch": "node scripts/search-voters-batch.js",
+    "search:eci": "node scripts/search-eci.js"
   },
   "dependencies": {
     "pdf-parse": "^1.1.1"

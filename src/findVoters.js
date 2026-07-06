@@ -3,6 +3,28 @@
  */
 
 /**
+ * Keep the first voter row for each serial number.
+ *
+ * @param {VoterRecord[]} voters
+ * @returns {VoterRecord[]}
+ */
+export function dedupeVoters(voters) {
+  const seen = new Set();
+  /** @type {VoterRecord[]} */
+  const unique = [];
+
+  for (const voter of voters) {
+    if (seen.has(voter.slNo)) {
+      continue;
+    }
+    seen.add(voter.slNo);
+    unique.push(voter);
+  }
+
+  return unique;
+}
+
+/**
  * @param {VoterRecord[]} voters
  * @param {{
  *   name?: string,
@@ -18,7 +40,7 @@
  * @returns {VoterRecord[]}
  */
 export function findVoters(voters, criteria = {}) {
-  return voters.filter((voter) => {
+  return dedupeVoters(voters.filter((voter) => {
     if (criteria.name && !voter.name.toLowerCase().includes(criteria.name.toLowerCase())) {
       return false;
     }
@@ -62,5 +84,5 @@ export function findVoters(voters, criteria = {}) {
     }
 
     return true;
-  });
+  }));
 }

@@ -42,6 +42,16 @@ await findTextInPdf('./pdfs/U05_29_44.pdf', /E-51\b/);
 await findTextInPdf('https://example.com/document.pdf', 'some text');
 ```
 
+ECI URLs (`eci.gov.in`) automatically use browser-like fetch headers. You can override or add headers:
+
+```js
+await extractVotersFromPdf('https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf');
+
+await findTextInPdf(url, 'name', {
+  headers: { Referer: 'https://www.eci.gov.in/custom-page' },
+});
+```
+
 Relative paths are resolved from `process.cwd()`.
 
 ### Search every PDF in a folder
@@ -97,6 +107,13 @@ npm run search:batch -- "YOGESH YADAV" "RAM PRASAD YADAV"
 npm run search:batch -- epic 123216 123192
 ```
 
+ECI PDF URL (auto browser headers):
+
+```bash
+npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf name "RAM"
+npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf epic 123216
+```
+
 ```js
 import { searchVotersBatch } from './src/index.js';
 
@@ -106,7 +123,7 @@ const result = await searchVotersBatch('./pdfs', ['YOGESH YADAV', 'UMA SHARMA'])
 
 ## API
 
-- `loadPdf(source)` — returns a `Buffer`
+- `loadPdf(source, options?)` — returns a `Buffer`; auto-adds browser headers for `eci.gov.in` URLs
 - `extractTextFromPdf(buffer, options?)` — returns `{ fullText, pages, numpages }` with line-preserving text
 - `findText(haystack, query, options?)` — pure string/regex search
 - `findTextInPdf(source, query, options?)` — load, extract, and search with page numbers
@@ -127,6 +144,7 @@ const result = await searchVotersBatch('./pdfs', ['YOGESH YADAV', 'UMA SHARMA'])
 | `pageRange` | all pages | `[start, end]` page numbers (1-based) |
 | `includeFullText` | `false` | Include full extracted text in result |
 | `parallel` | `false` | Process folder PDFs in parallel (`findTextInFolder` only) |
+| `headers` | ECI defaults for `eci.gov.in` | Optional HTTP headers for URL PDFs |
 
 ## Scripts
 
@@ -138,4 +156,5 @@ npm run smoke  # smoke test against sample PDF
 npm run search -- "RAM PRASAD YADAV"  # flat text search in ./pdfs
 npm run search:voters -- name "YOGESH YADAV"  # structured voter search in ./pdfs
 npm run search:batch -- "YOGESH YADAV" "RAM PRASAD YADAV"  # batch voter search in ./pdfs
+npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf name "RAM"  # ECI URL voter search
 ```
