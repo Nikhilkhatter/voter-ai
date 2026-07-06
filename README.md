@@ -110,8 +110,21 @@ npm run search:batch -- epic 123216 123192
 ECI PDF URL (auto browser headers):
 
 ```bash
+npm run search:eci -- 29 2 name "RAM PRASAD YADAV"
+npm run search:eci -- 29 1,2,5 epic 123216
 npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf name "RAM"
-npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf epic 123216
+```
+
+```js
+import { buildEciRollUrl, buildEciRollUrls, findVotersInEciParts } from './src/index.js';
+
+const url = buildEciRollUrl({ constituency: 29, part: 44 });
+
+const result = await findVotersInEciParts({
+  constituency: 29,
+  parts: [1, 2, 5],
+  criteria: { name: 'YOGESH YADAV' },
+});
 ```
 
 ```js
@@ -133,6 +146,9 @@ const result = await searchVotersBatch('./pdfs', ['YOGESH YADAV', 'UMA SHARMA'])
 - `findVotersInPdf(source, criteria?, options?)` — extract and filter voters from one PDF
 - `findVotersInFolder(folderPath, criteria?, options?)` — extract and filter voters from every PDF in a folder
 - `searchVotersBatch(folderPath, queries, options?)` — read all PDFs once, search many queries, return array with counts
+- `buildEciRollUrl({ constituency, part, rollCode? })` — build one ECI roll PDF URL
+- `buildEciRollUrls({ constituency, parts, rollCode? })` — build many ECI roll PDF URLs
+- `findVotersInEciParts({ constituency, parts, criteria?, options? })` — search one or more ECI parts
 
 ### Options
 
@@ -156,5 +172,5 @@ npm run smoke  # smoke test against sample PDF
 npm run search -- "RAM PRASAD YADAV"  # flat text search in ./pdfs
 npm run search:voters -- name "YOGESH YADAV"  # structured voter search in ./pdfs
 npm run search:batch -- "YOGESH YADAV" "RAM PRASAD YADAV"  # batch voter search in ./pdfs
-npm run search:eci -- https://www.eci.gov.in/sir/f4/U05/data/OLDSIRROLL/U05/29/U05_29_1.pdf name "RAM"  # ECI URL voter search
+npm run search:eci -- 29 2 name "RAM"  # ECI voter search by constituency + part
 ```

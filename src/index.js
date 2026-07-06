@@ -16,3 +16,10 @@ export { findVoters, dedupeVoters } from './findVoters.js';
 export { findVotersInPdf } from './findVotersInPdf.js';
 export { findVotersInFolder } from './findVotersInFolder.js';
 export { searchVotersBatch } from './searchVotersBatch.js';
+export {
+  buildEciRollUrl,
+  buildEciRollUrls,
+  parseEciParts,
+  isEciRollUrl,
+} from './buildEciRollUrl.js';
+export { findVotersInEciParts } from './findVotersInEciParts.js';
